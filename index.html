@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SehatScan — Smart Food &amp; Health Scanner</title>
+  <style>
+    :root {
+      --green-900: #064e3b;
+      --green-800: #065f46;
+      --green-700: #047857;
+      --green-600: #059669;
+      --green-500: #10b981;
+      --green-100: #d1fae5;
+      --green-50: #ecfdf5;
+
+      --white: #ffffff;
+      --bg-app: #f3f8f5;
+      --border: #dfebe4;
+      --text-main: #11241b;
+      --text-muted: #587064;
+
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #b45309;
+
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --red-text: #b91c1c;
+
+      --shadow-sm: 0 2px 8px rgba(6, 78, 59, 0.06);
+      --shadow-md: 0 8px 24px rgba(6, 78, 59, 0.09);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: #e6efe9;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (min-width: 480px) {
+      body {
+        padding: 20px 12px;
+        align-items: center;
+      }
+      .app-shell {
+        min-height: 820px;
+        max-height: 920px;
+        border-radius: 32px;
+        border: 6px solid #ffffff;
+        overflow-y: auto;
+      }
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--white);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--green-600), var(--green-500));
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.28);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--green-900);
+      line-height: 1.1;
+    }
+
+    .brand-text strong span {
+      color: var(--green-600);
+    }
+
+    .brand-text small {
+      display: block;
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* User Profile / Health Settings Button */
+    .profile-trigger-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--green-50);
+      border: 1.5px solid var(--green-100);
+      border-radius: 999px;
+      padding: 5px 11px 5px 5px;
+      cursor: pointer;
+      font-family: inherit;
+      max-width: 215px;
+      transition: all 0.18s ease;
+    }
+
+    .profile-trigger-btn:hover {
+      border-color: var(--green-500);
+      background: #e4f9ee;
+    }
+
+    .avatar-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-700), var(--green-500));
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .profile-btn-meta {
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .profile-btn-name {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--green-900);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-btn-status {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--green-700);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Views */
+    .view {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      padding: 18px 18px 24px;
+      gap: 15px;
+      animation: fadeSlide 0.24s ease;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Compact Active Health Strip on Scanner */
+    .active-health-strip {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .strip-left {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .strip-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--green-50);
+      color: var(--green-800);
+      border: 1px solid var(--green-100);
+    }
+
+    .chip.custom {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #dbeafe;
+    }
+
+    .strip-edit-btn {
+      border: none;
+      background: var(--green-50);
+      color: var(--green-700);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Scanner Upload Card */
+    .upload-center-btn {
+      border: 2px dashed var(--green-500);
+      background: linear-gradient(180deg, var(--white), var(--green-50));
+      border-radius: var(--radius-lg);
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .upload-center-btn:hover {
+      background: var(--green-50);
+    }
+
+    .camera-circle {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-600), var(--green-500));
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .upload-center-btn h2 {
+      font-size: 1.08rem;
+      color: var(--green-900);
+    }
+
+    .upload-center-btn p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      max-width: 265px;
+      line-height: 1.4;
+    }
+
+    .capture-actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .mini-action-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--green-800);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mini-action-btn:hover {
+      border-color: var(--green-500);
+    }
+
+    /* Preview Box */
+    .preview-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--green-900);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 215px;
+      border-radius: var(--radius-md);
+      background: #f1f6f3;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .preview-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #f8fbf9;
+      display: none;
+    }
+
+    .preview-placeholder {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      padding: 18px;
+      line-height: 1.45;
+    }
+
+    /* Error Banner */
+    .error-banner {
+      display: none;
+      background: var(--red-bg);
+      border: 1.5px solid var(--red-border);
+      color: var(--red-text);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      line-height: 1.45;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .error-banner.show {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 15px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--green-700), var(--green-600));
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      margin-top: auto;
+    }
+
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1.5px solid var(--green-600);
+      border-radius: var(--radius-md);
+      padding: 13px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--green-700);
+      background: var(--white);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Slide-Over User Profile Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 36, 23, 0.48);
+      backdrop-filter: blur(3px);
+      z-index: 70;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .profile-drawer {
+      width: 100%;
+      max-width: 380px;
+      height: 100%;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.16);
+      animation: slideInRight 0.24s ease;
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .drawer-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--green-50);
+    }
+
+    .drawer-header h2 {
+      font-size: 1.05rem;
+      color: var(--green-900);
+    }
+
+    .drawer-header p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .drawer-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--text-main);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--green-900);
+      margin-bottom: 7px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.91rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #fbfdfc;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--green-600);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    .condition-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .condition-item {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 13px;
+      border: 1.8px solid var(--border);
+      border-radius: 13px;
+      background: var(--white);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+
+    .condition-item:hover {
+      border-color: var(--green-500);
+    }
+
+    .condition-item.checked {
+      border-color: var(--green-600);
+      background: var(--green-50);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.13);
+    }
+
+    .condition-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      pointer-events: none;
+    }
+
+    .condition-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--green-50);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .condition-item.checked .condition-icon {
+      background: var(--green-600);
+      color: var(--white);
+    }
+
+    .condition-text strong {
+      display: block;
+      font-size: 0.91rem;
+      color: var(--text-main);
+    }
+
+    .condition-text span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .custom-checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #b5cbc0;
+      display: grid;
+      place-items: center;
+      background: var(--white);
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .custom-checkbox svg {
+      opacity: 0;
+      transform: scale(0.7);
+      transition: all 0.15s ease;
+    }
+
+    .condition-item.checked .custom-checkbox {
+      background: var(--green-600);
+      border-color: var(--green-600);
+    }
+
+    .condition-item.checked .custom-checkbox svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .drawer-footer {
+      padding: 14px 20px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    /* Loading Overlay */
+    .scan-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 78, 59, 0.85);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      gap: 12px;
+      z-index: 80;
+      backdrop-filter: blur(4px);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .scan-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      border-top-color: var(--white);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Result View Cards */
+    .halal-card {
+      border-radius: var(--radius-lg);
+      padding: 17px;
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      color: var(--white);
+      box-shadow: var(--shadow-md);
+    }
+
+    .halal-card.halal { background: linear-gradient(135deg, #047857, #10b981); }
+    .halal-card.haram { background: linear-gradient(135deg, #991b1b, #dc2626); }
+    .halal-card.doubtful { background: linear-gradient(135deg, #b45309, #f59e0b); }
+
+    .halal-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .halal-info small {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.92;
+      font-weight: 700;
+    }
+
+    .halal-info h2 {
+      font-size: 1.12rem;
+      line-height: 1.3;
+      margin: 2px 0 4px;
+    }
+
+    .halal-info p {
+      font-size: 0.82rem;
+      opacity: 0.95;
+      line-height: 1.4;
+    }
+
+    .alert-box {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1.5px solid var(--red-border);
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .alert-box.safe {
+      border-color: var(--green-100);
+      background: var(--green-50);
+      color: var(--green-800);
+    }
+
+    .alert-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.91rem;
+      margin-bottom: 5px;
+    }
+
+    .alert-text {
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    /* Harmful Additives Section */
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .additive-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber-text);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .additive-card.high {
+      border-left-color: #dc2626;
+    }
+
+    .additive-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .additive-top strong {
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .additive-reason {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .clean-additive-card {
+      background: var(--green-50);
+      border: 1px solid var(--green-100);
+      color: var(--green-800);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Nutrition Breakdown Cards */
+    .nutri-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nutri-left strong {
+      display: block;
+      font-size: 0.93rem;
+      color: var(--text-main);
+    }
+
+    .nutri-left span {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge.normal {
+      background: var(--green-50);
+      color: var(--green-700);
+      border: 1px solid var(--green-100);
+    }
+
+    .badge.moderate {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge.dangerous,
+    .badge.high {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
+    }
+
+    /* Suggestion Box */
+    .suggestion-box {
+      background: linear-gradient(180deg, var(--green-50), #ffffff);
+      border: 1.5px solid var(--green-500);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+    }
+
+    .suggestion-box h4 {
+      color: var(--green-800);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .suggestion-box p {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Clean Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>Sehat<span>Scan</span></strong>
+          <small>Smart Food &amp; Additive Scanner</small>
+        </div>
+      </div>
+
+      <button type="button" class="profile-trigger-btn" id="open-profile-btn" aria-label="Open User Profile and Health Settings">
+        <span class="avatar-badge" id="header-avatar">U</span>
+        <span class="profile-btn-meta">
+          <span class="profile-btn-name" id="header-user-name">Health Profile</span>
+          <span class="profile-btn-status" id="header-health-status">No conditions</span>
+        </span>
+      </button>
+    </header>
+
+    <!-- MAIN SCANNER VIEW -->
+    <main class="view active" id="view-scanner">
+      <!-- Compact Active Health Status Strip -->
+      <div class="active-health-strip">
+        <div class="strip-left">
+          <span class="strip-label">Active Health Alerts</span>
+          <div class="chip-wrap" id="scanner-profile-chips"></div>
+        </div>
+        <button type="button" class="strip-edit-btn" id="strip-edit-btn">Settings</button>
+      </div>
+
+      <!-- Hidden File Inputs -->
+      <input type="file" id="gallery-input" accept="image/*" hidden />
+      <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
+
+      <!-- Center Camera / Upload Card -->
+      <div class="upload-center-btn" id="upload-trigger-btn" role="button" tabindex="0">
+        <div class="camera-circle">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
+        </div>
+        <h2>Scan Packaged Food Label</h2>
+        <p>Capture or upload a clear photo of the ingredients list &amp; nutrition facts table</p>
+
+        <div class="capture-actions">
+          <button type="button" class="mini-action-btn" id="btn-take-photo">📷 Take Photo</button>
+          <button type="button" class="mini-action-btn" id="btn-choose-file">🖼️ Choose Image</button>
+        </div>
+      </div>
+
+      <!-- Captured Image Preview -->
+      <div class="preview-box">
+        <div class="section-title">
+          <span>Label Preview</span>
+          <span id="image-status-text" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">No image selected</span>
+        </div>
+        <div class="preview-frame">
+          <img id="preview-img" alt="Captured food ingredient label preview" />
+          <div class="preview-placeholder" id="preview-placeholder">
+            Your captured or uploaded food label photo will appear here ready for scanning.
+          </div>
+        </div>
+      </div>
+
+      <div class="error-banner" id="scan-error-banner" role="alert"></div>
+
+      <button class="btn-primary" id="scan-now-btn" type="button" disabled>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <line x1="7" y1="12" x2="17" y2="12"/>
+        </svg>
+        Scan Now
+      </button>
+    </main>
+
+    <!-- RESULT VIEW -->
+    <section class="view" id="view-result">
+      <!-- Halal / Haram Card -->
+      <div class="halal-card halal" id="halal-card">
+        <div class="halal-icon" id="halal-icon">✔</div>
+        <div class="halal-info">
+          <small>Halal Verification</small>
+          <h2 id="halal-status-title">—</h2>
+          <p id="halal-status-desc">—</p>
+        </div>
+      </div>
+
+      <!-- Personalized Health Warning -->
+      <div class="alert-box" id="personalized-alert-box">
+        <div class="alert-header" id="alert-header-title">
+          <span>⚠️ Personalized Health Alert</span>
+        </div>
+        <p class="alert-text" id="custom-warning-text"></p>
+      </div>
+
+      <!-- Harmful Ingredients & Additives Detected -->
+      <div>
+        <div class="section-title" style="margin-bottom: 9px;">
+          <span>Harmful Ingredients &amp; Additives Detected</span>
+        </div>
+        <div class="stack-list" id="harmful-additives-list"></div>
+      </div>
+
+      <!-- Clean Nutrition Breakdown (Present/Relevant Only) -->
+      <div id="nutrition-section">
+        <div class="section-title" style="margin-bottom: 9px;">
+          <span>Nutrition Breakdown</span>
+          <span id="scanned-product-name" style="font-size: 0.75rem; color: var(--green-700); text-align:right;"></span>
+        </div>
+        <div class="stack-list" id="nutrition-grid"></div>
+      </div>
+
+      <!-- Healthy Desi Suggestion -->
+      <div class="suggestion-box">
+        <h4>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          Healthy Desi Suggestion
+        </h4>
+        <p id="healthy-suggestion-text"></p>
+      </div>
+
+      <button class="btn-secondary" id="scan-another-btn" type="button">Scan Another Item</button>
+    </section>
+
+    <!-- Slide-Over User Profile & Health Settings Drawer -->
+    <div class="drawer-backdrop" id="profile-drawer-backdrop" aria-hidden="true">
+      <aside class="profile-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <div class="drawer-header">
+          <div>
+            <h2 id="drawer-title">User Profile &amp; Health</h2>
+            <p>Tailor food alerts to your personal health conditions</p>
+          </div>
+          <button type="button" class="drawer-close-btn" id="close-drawer-btn" aria-label="Close Profile Drawer">✕</button>
+        </div>
+
+        <div class="drawer-body">
+          <div class="input-group">
+            <label for="user-name-input">Name / User ID</label>
+            <input
+              type="text"
+              id="user-name-input"
+              class="text-input"
+              placeholder="e.g., Ayesha Khan or User #102"
+            />
+          </div>
+
+          <div>
+            <div class="section-title" style="margin-bottom: 9px;">
+              <span>Health Conditions</span>
+              <span style="font-size: 0.74rem; color: var(--text-muted); font-weight: 500;">Tap to select</span>
+            </div>
+
+            <div class="condition-list" id="condition-list">
+              <button type="button" class="condition-item" role="checkbox" aria-checked="false" data-condition="Diabetes/Sugar">
+                <div class="condition-left">
+                  <div class="condition-icon">🩸</div>
+                  <div class="condition-text">
+                    <strong>Diabetes / Sugar</strong>
+                    <span>Sugar, syrups &amp; glycemic carbs</span>
+                  </div>
+                </div>
+                <span class="custom-checkbox">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+              </button>
+
+              <button type="button" class="condition-item" role="checkbox" aria-checked="false" data-condition="Acidity/Gastric">
+                <div class="condition-left">
+                  <div class="condition-icon">🔥</div>
+                  <div class="condition-text">
+                    <strong>Acidity / Gastric</strong>
+                    <span>Citric acid, spices &amp; heavy oils</span>
+                  </div>
+                </div>
+                <span class="custom-checkbox">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+              </button>
+
+              <button type="button" class="condition-item" role="checkbox" aria-checked="false" data-condition="High Blood Pressure">
+                <div class="condition-left">
+                  <div class="condition-icon">🩺</div>
+                  <div class="condition-text">
+                    <strong>High Blood Pressure</strong>
+                    <span>High sodium &amp; hidden salts</span>
+                  </div>
+                </div>
+                <span class="custom-checkbox">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+              </button>
+
+              <button type="button" class="condition-item" role="checkbox" aria-checked="false" data-condition="Heart Disease">
+                <div class="condition-left">
+                  <div class="condition-icon">❤️</div>
+                  <div class="condition-text">
+                    <strong>Heart Disease</strong>
+                    <span>Trans fat, palm oil &amp; cholesterol</span>
+                  </div>
+                </div>
+                <span class="custom-checkbox">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="custom-allergy-input">Custom Allergies or Conditions</label>
+            <input
+              type="text"
+              id="custom-allergy-input"
+              class="text-input"
+              placeholder="e.g., Peanuts, Gluten, Lactose, Uric Acid..."
+            />
+          </div>
+        </div>
+
+        <div class="drawer-footer">
+          <button type="button" class="btn-primary" id="save-profile-btn">Save Profile</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="scan-overlay" id="scan-overlay">
+      <div class="spinner"></div>
+      <strong>Scanning Food Label...</strong>
+      <span style="font-size: 0.83rem; opacity: 0.9; max-width: 280px;">
+        Checking Halal status, harmful additives &amp; nutrition levels
+      </span>
+    </div>
+  </div>
+
+  <script type="module">
+    const STORAGE_PROFILE_KEY = "sehatscan_user_profile_v3";
+    const FALLBACK_GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+    const FALLBACK_GROQ_MODEL = "qwen/qwen3.8-27b";
+
+    const state = {
+      userName: "",
+      conditions: [],
+      customAllergy: "",
+      imageDataUrl: null
+    };
+
+    // Views
+    const viewScanner = document.getElementById("view-scanner");
+    const viewResult = document.getElementById("view-result");
+
+    // Header & Drawer Elements
+    const openProfileBtn = document.getElementById("open-profile-btn");
+    const stripEditBtn = document.getElementById("strip-edit-btn");
+    const headerAvatar = document.getElementById("header-avatar");
+    const headerUserName = document.getElementById("header-user-name");
+    const headerHealthStatus = document.getElementById("header-health-status");
+    const scannerProfileChips = document.getElementById("scanner-profile-chips");
+
+    const drawerBackdrop = document.getElementById("profile-drawer-backdrop");
+    const closeDrawerBtn = document.getElementById("close-drawer-btn");
+    const userNameInput = document.getElementById("user-name-input");
+    const conditionButtons = document.querySelectorAll(".condition-item");
+    const customAllergyInput = document.getElementById("custom-allergy-input");
+    const saveProfileBtn = document.getElementById("save-profile-btn");
+
+    // Scanner Elements
+    const galleryInput = document.getElementById("gallery-input");
+    const cameraInput = document.getElementById("camera-input");
+    const uploadTriggerBtn = document.getElementById("upload-trigger-btn");
+    const btnTakePhoto = document.getElementById("btn-take-photo");
+    const btnChooseFile = document.getElementById("btn-choose-file");
+    const previewImg = document.getElementById("preview-img");
+    const previewPlaceholder = document.getElementById("preview-placeholder");
+    const imageStatusText = document.getElementById("image-status-text");
+    const scanErrorBanner = document.getElementById("scan-error-banner");
+    const scanNowBtn = document.getElementById("scan-now-btn");
+    const scanOverlay = document.getElementById("scan-overlay");
+    const scanAnotherBtn = document.getElementById("scan-another-btn");
+
+    function showView(viewName) {
+      viewScanner.classList.toggle("active", viewName === "scanner");
+      viewResult.classList.toggle("active", viewName === "result");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // -----------------------------------------
+    // User Profile Drawer & Persistence
+    // -----------------------------------------
+    function openDrawer() {
+      syncDrawerInputs();
+      drawerBackdrop.classList.add("open");
+      drawerBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeDrawer() {
+      drawerBackdrop.classList.remove("open");
+      drawerBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    openProfileBtn.addEventListener("click", openDrawer);
+    stripEditBtn.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+
+    drawerBackdrop.addEventListener("click", (e) => {
+      if (e.target === drawerBackdrop) closeDrawer();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drawerBackdrop.classList.contains("open")) {
+        closeDrawer();
+      }
+    });
+
+    conditionButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const nextChecked = !btn.classList.contains("checked");
+        btn.classList.toggle("checked", nextChecked);
+        btn.setAttribute("aria-checked", String(nextChecked));
+      });
+    });
+
+    function syncDrawerInputs() {
+      userNameInput.value = state.userName;
+      customAllergyInput.value = state.customAllergy;
+      conditionButtons.forEach(btn => {
+        const isSelected = state.conditions.includes(btn.dataset.condition);
+        btn.classList.toggle("checked", isSelected);
+        btn.setAttribute("aria-checked", String(isSelected));
+      });
+    }
+
+    function saveProfileFromDrawer() {
+      const selected = [];
+      conditionButtons.forEach(btn => {
+        if (btn.classList.contains("checked")) {
+          selected.push(btn.dataset.condition);
+        }
+      });
+
+      state.userName = userNameInput.value.trim();
+      state.conditions = selected;
+      state.customAllergy = customAllergyInput.value.trim();
+
+      localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify({
+        userName: state.userName,
+        conditions: state.conditions,
+        customAllergy: state.customAllergy
+      }));
+
+      renderProfileUI();
+      closeDrawer();
+    }
+
+    saveProfileBtn.addEventListener("click", saveProfileFromDrawer);
+
+    function getInitials(name) {
+      if (!name) return "U";
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function renderProfileUI() {
+      const displayName = state.userName || "Guest User";
+      headerAvatar.textContent = getInitials(state.userName);
+      headerUserName.textContent = displayName;
+
+      const totalActive = state.conditions.length + (state.customAllergy ? 1 : 0);
+      headerHealthStatus.textContent = totalActive === 0
+        ? "General Wellness"
+        : `${totalActive} Condition${totalActive > 1 ? "s" : ""} Active`;
+
+      scannerProfileChips.innerHTML = "";
+      if (totalActive === 0) {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = "General Wellness (Tap Settings to customize)";
+        scannerProfileChips.appendChild(chip);
+        return;
+      }
+
+      state.conditions.forEach(cond => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = cond;
+        scannerProfileChips.appendChild(chip);
+      });
+
+      if (state.customAllergy) {
+        const customChip = document.createElement("span");
+        customChip.className = "chip custom";
+        customChip.textContent = state.customAllergy;
+        scannerProfileChips.appendChild(customChip);
+      }
+    }
+
+    (function loadProfile() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PROFILE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          state.userName = typeof saved.userName === "string" ? saved.userName : "";
+          state.conditions = Array.isArray(saved.conditions) ? saved.conditions : [];
+          state.customAllergy = typeof saved.customAllergy === "string" ? saved.customAllergy : "";
+        }
+      } catch (err) {
+        console.warn("Could not read saved profile:", err);
+      }
+      syncDrawerInputs();
+      renderProfileUI();
+    })();
+
+    // -----------------------------------------
+    // Image Capture / Upload + Compression
+    // -----------------------------------------
+    btnTakePhoto.addEventListener("click", (e) => {
+      e.stopPropagation();
+      cameraInput.click();
+    });
+
+    btnChooseFile.addEventListener("click", (e) => {
+      e.stopPropagation();
+      galleryInput.click();
+    });
+
+    uploadTriggerBtn.addEventListener("click", () => {
+      galleryInput.click();
+    });
+
+    cameraInput.addEventListener("change", handleFileSelection);
+    galleryInput.addEventListener("change", handleFileSelection);
+
+    function handleFileSelection(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      clearScanError();
+
+      compressImageToDataUrl(file, 1280, 0.82)
+        .then((dataUrl) => {
+          state.imageDataUrl = dataUrl;
+          previewImg.src = dataUrl;
+          previewImg.style.display = "block";
+          previewPlaceholder.style.display = "none";
+          imageStatusText.textContent = file.name.slice(0, 24);
+          scanNowBtn.disabled = false;
+        })
+        .catch(() => {
+          showScanError("Unable to read this image file. Please try a clear JPG or PNG photo.");
+        });
+    }
+
+    function compressImageToDataUrl(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const scale = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * scale);
+              height = Math.round(height * scale);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showScanError(msg) {
+      scanErrorBanner.textContent = msg;
+      scanErrorBanner.classList.add("show");
+    }
+
+    function clearScanError() {
+      scanErrorBanner.textContent = "";
+      scanErrorBanner.classList.remove("show");
+    }
+
+    // -----------------------------------------
+    // Client-Only Preview Env Fallback Helper
+    // -----------------------------------------
+    function getClientPreviewGroqKey() {
+      try {
+        if (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_GROQ_API_KEY) {
+          return String(import.meta.env.VITE_GROQ_API_KEY).trim();
+        }
+      } catch (_) {}
+
+      try {
+        if (typeof process !== "undefined" && process.env && process.env.NEXT_PUBLIC_GROQ_API_KEY) {
+          return String(process.env.NEXT_PUBLIC_GROQ_API_KEY).trim();
+        }
+      } catch (_) {}
+
+      try {
+        const winEnv = window.__ENV__ || window.ENV || {};
+        const key = window.VITE_GROQ_API_KEY || window.NEXT_PUBLIC_GROQ_API_KEY || winEnv.VITE_GROQ_API_KEY || winEnv.NEXT_PUBLIC_GROQ_API_KEY;
+        if (key) return String(key).trim();
+      } catch (_) {}
+
+      return "";
+    }
+
+    async function fallbackClientGroqScan(apiKey, imageDataUrl, healthConditions) {
+      const conditionsSummary = healthConditions.length > 0
+        ? healthConditions.join(", ")
+        : "None selected (General wellness check)";
+
+      const userPrompt = `Inspect the attached packaged food label photo carefully. Read the actual printed ingredients list and nutrition facts table from the image.
+
+User's Saved Health Conditions: ${conditionsSummary}
+
+Return ONLY a valid JSON object with EXACTLY these keys:
+{
+  "product_name": "Product name read from label or 'Packaged Food Product'",
+  "halal_status": "Must start with 'No Haram ingredient found' OR 'Haram / Doubtful Ingredient Detected' followed by a concise reason.",
+  "custom_warning": "Evaluate ingredients & nutrition against the user's saved conditions (${conditionsSummary}). If harmful to any condition, MUST start with: 'As you're a [Condition] patient, this product is harmful/dangerous for you because...'. Otherwise clearly explain why it is safe/compatible.",
+  "nutrition_breakdown": [
+    { "item": "Sugar | Fat | Oil | Sodium | Acidity", "value": "actual value or ingredient from label", "level": "Normal | Moderate | Dangerous" }
+  ],
+  "harmful_ingredients": [
+    { "name": "Additive or harmful ingredient name", "risk": "Moderate | High", "reason": "1-line simple explanation of why it is harmful" }
+  ],
+  "suggestion": "Practical Desi health advice in simple English/Roman Urdu."
+}
+
+IMPORTANT RULES:
+- For "nutrition_breakdown": ONLY include nutrients actually printed or clearly present on the label. Do NOT include any 'Not Found' or 'Not listed' rows.
+- For "harmful_ingredients": Scan the ENTIRE ingredient list for artificial colors (Tartrazine/E102, Allura Red, Sunset Yellow), artificial sweeteners (Aspartame, Acesulfame K), preservatives (Sodium Benzoate, BHA/BHT, TBHQ), MSG (E621), hydrogenated/palm oil, high caffeine, or excessive acidity regulators. Return [] if none are detected.`;
+
+      const response = await fetch(FALLBACK_GROQ_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: FALLBACK_GROQ_MODEL,
+          temperature: 0.15,
+          max_completion_tokens: 1600,
+          reasoning_format: "hidden",
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content: "You are SehatScan, a clinical food label & additive scanner. Respond strictly with valid JSON only."
+            },
+            {
+              role: "user",
+              content: [
+                { type: "text", text: userPrompt },
+                { type: "image_url", image_url: { url: imageDataUrl } }
+              ]
+            }
+          ]
+        })
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload?.error?.message || `Groq API returned HTTP ${response.status}`);
+      }
+
+      const raw = payload?.choices?.[0]?.message?.content;
+      if (!raw) throw new Error("Empty response from vision model.");
+
+      const cleaned = raw
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/```$/i, "")
+        .trim();
+
+      return JSON.parse(cleaned);
+    }
+
+    // -----------------------------------------
+    // Primary Scan Flow (/api/scan first)
+    // -----------------------------------------
+    async function scanFoodLabel(imageBase64, healthConditions) {
+      let backendUnavailable = false;
+
+      try {
+        const res = await fetch("/api/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageBase64,
+            healthConditions,
+            userName: state.userName || "Guest"
+          })
+        });
+
+        const contentType = res.headers.get("content-type") || "";
+        if (res.status === 404 || res.status === 405 || !contentType.includes("application/json")) {
+          backendUnavailable = true;
+        } else {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || `Backend scan failed with HTTP ${res.status}`);
+          }
+          return data;
+        }
+      } catch (err) {
+        // Network error when running locally without serverless backend (e.g. file://)
+        if (err instanceof TypeError) {
+          backendUnavailable = true;
+        } else {
+          throw err;
+        }
+      }
+
+      if (backendUnavailable) {
+        const previewKey = getClientPreviewGroqKey();
+        if (previewKey) {
+          return await fallbackClientGroqScan(previewKey, imageBase64, healthConditions);
+        }
+        throw new Error(
+          "Backend endpoint /api/scan is unavailable in this static preview. Deploy to Vercel with /api/scan.js and GROQ_API_KEY configured."
+        );
+      }
+    }
+
+    scanNowBtn.addEventListener("click", async () => {
+      clearScanError();
+
+      if (!state.imageDataUrl) {
+        showScanError("Please capture or upload a food label photo before scanning.");
+        return;
+      }
+
+      const healthConditions = [...state.conditions];
+      if (state.customAllergy) {
+        healthConditions.push(state.customAllergy);
+      }
+
+      scanOverlay.classList.add("active");
+      scanNowBtn.disabled = true;
+
+      try {
+        const result = await scanFoodLabel(state.imageDataUrl, healthConditions);
+        renderResultScreen(result);
+        showView("result");
+      } catch (err) {
+        showScanError("Scan failed: " + (err.message || "Unexpected error analyzing label."));
+      } finally {
+        scanOverlay.classList.remove("active");
+        scanNowBtn.disabled = false;
+      }
+    });
+
+    // -----------------------------------------
+    // Render Result Screen (Clean, No "Not Found")
+    // -----------------------------------------
+    function renderResultScreen(data) {
+      // 1. Halal Status Card
+      const halalCard = document.getElementById("halal-card");
+      const halalIcon = document.getElementById("halal-icon");
+      const halalTitle = document.getElementById("halal-status-title");
+      const halalDesc = document.getElementById("halal-status-desc");
+
+      const halalText = String(data.halal_status || "Haram / Doubtful Ingredient Detected - Unable to verify");
+      const lowerHalal = halalText.toLowerCase();
+
+      if (lowerHalal.startsWith("no haram ingredient found")) {
+        halalCard.className = "halal-card halal";
+        halalIcon.textContent = "✔";
+        halalTitle.textContent = "No Haram ingredient found";
+      } else if (lowerHalal.includes("haram") && !lowerHalal.includes("doubtful")) {
+        halalCard.className = "halal-card haram";
+        halalIcon.textContent = "✖";
+        halalTitle.textContent = "Haram / Doubtful Ingredient Detected";
+      } else {
+        halalCard.className = "halal-card doubtful";
+        halalIcon.textContent = "!";
+        halalTitle.textContent = "Haram / Doubtful Ingredient Detected";
+      }
+      halalDesc.textContent = halalText;
+
+      // 2. Personalized Health Alert
+      const alertBox = document.getElementById("personalized-alert-box");
+      const alertHeader = document.getElementById("alert-header-title");
+      const warningEl = document.getElementById("custom-warning-text");
+
+      const warningText = String(data.custom_warning || "Review the nutrition values below carefully.");
+      const isHarmful =
+        /harmful|dangerous|avoid|high risk|patient/i.test(warningText) &&
+        !/not harmful|safe for/i.test(warningText);
+
+      if (isHarmful) {
+        alertBox.className = "alert-box";
+        alertHeader.textContent = "⚠️ Personalized Health Warning";
+      } else {
+        alertBox.className = "alert-box safe";
+        alertHeader.textContent = "✅ Personalized Health Check";
+      }
+      warningEl.textContent = warningText;
+
+      // 3. Harmful Ingredients & Additives Detected
+      const additivesList = document.getElementById("harmful-additives-list");
+      additivesList.innerHTML = "";
+      const additives = Array.isArray(data.harmful_ingredients)
+        ? data.harmful_ingredients.filter(a => a && a.name && !/none|no harmful/i.test(String(a.name)))
+        : [];
+
+      if (additives.length === 0) {
+        const cleanCard = document.createElement("div");
+        cleanCard.className = "clean-additive-card";
+        cleanCard.textContent = "✅ No harmful additives detected";
+        additivesList.appendChild(cleanCard);
+      } else {
+        additives.forEach(item => {
+          const riskNorm = String(item.risk || "Moderate").toLowerCase() === "high" ? "high" : "moderate";
+          const card = document.createElement("div");
+          card.className = `additive-card ${riskNorm}`;
+
+          const top = document.createElement("div");
+          top.className = "additive-top";
+
+          const title = document.createElement("strong");
+          title.textContent = item.name;
+
+          const badge = document.createElement("span");
+          badge.className = `badge ${riskNorm}`;
+          badge.textContent = riskNorm === "high" ? "High Risk" : "Moderate";
+
+          top.appendChild(title);
+          top.appendChild(badge);
+
+          const reason = document.createElement("p");
+          reason.className = "additive-reason";
+          reason.textContent = item.reason || "Potentially harmful additive in packaged food.";
+
+          card.appendChild(top);
+          card.appendChild(reason);
+          additivesList.appendChild(card);
+        });
+      }
+
+      // 4. Clean Nutrition Breakdown (Only present/relevant nutrients)
+      document.getElementById("scanned-product-name").textContent = data.product_name || "Scanned Label";
+      const nutriGrid = document.getElementById("nutrition-grid");
+      nutriGrid.innerHTML = "";
+
+      const missingPattern = /not\s*(found|listed|visible|available|specified|shown)|n\/a|unknown/i;
+      const rawNutrition = Array.isArray(data.nutrition_breakdown) ? data.nutrition_breakdown : [];
+      const validNutrition = rawNutrition.filter(n => {
+        if (!n || !n.item || !n.value) return false;
+        return !missingPattern.test(String(n.value).trim());
+      });
+
+      if (validNutrition.length === 0) {
+        const note = document.createElement("div");
+        note.className = "clean-additive-card";
+        note.style.background = "var(--white)";
+        note.style.borderColor = "var(--border)";
+        note.style.color = "var(--text-muted)";
+        note.textContent = "No specific nutrition values were visible in this photo. Try capturing the Nutrition Facts table directly.";
+        nutriGrid.appendChild(note);
+      } else {
+        validNutrition.forEach(entry => {
+          const rawLevel = String(entry.level || "Moderate").trim().toLowerCase();
+          const levelNorm = ["normal", "moderate", "dangerous"].includes(rawLevel) ? rawLevel : "moderate";
+
+          const card = document.createElement("div");
+          card.className = "nutri-card";
+
+          const left = document.createElement("div");
+          left.className = "nutri-left";
+
+          const strong = document.createElement("strong");
+          strong.textContent = entry.item;
+
+          const span = document.createElement("span");
+          span.textContent = entry.value;
+
+          left.appendChild(strong);
+          left.appendChild(span);
+
+          const badge = document.createElement("span");
+          badge.className = `badge ${levelNorm}`;
+          badge.textContent = levelNorm.charAt(0).toUpperCase() + levelNorm.slice(1);
+
+          card.appendChild(left);
+          card.appendChild(badge);
+          nutriGrid.appendChild(card);
+        });
+      }
+
+      // 5. Healthy Desi Suggestion
+      document.getElementById("healthy-suggestion-text").textContent =
+        data.suggestion || "Ghar ka bana taza khana, bhunay chane ya dahi istemal karein — packaged snacks se behtar aur mehfooz hai.";
+    }
+
+    scanAnotherBtn.addEventListener("click", () => {
+      showView("scanner");
+    });
+  </script>
+</body>
+</html>
