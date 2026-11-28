@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SehatScan — Smart Food &amp; Health Scanner</title>
+  <title>SehatScan V2.0 — Smart Food &amp; Health Scanner</title>
+  <!-- Supabase JS v2 CDN (Zero Build Step) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --green-900: #064e3b;
@@ -13,6 +15,9 @@
       --green-500: #10b981;
       --green-100: #d1fae5;
       --green-50: #ecfdf5;
+
+      --whatsapp: #25d366;
+      --whatsapp-dark: #128c7e;
 
       --white: #ffffff;
       --bg-app: #f3f8f5;
@@ -69,7 +74,7 @@
         align-items: center;
       }
       .app-shell {
-        min-height: 820px;
+        min-height: 830px;
         max-height: 920px;
         border-radius: 32px;
         border: 6px solid #ffffff;
@@ -80,11 +85,11 @@
     /* Top Navigation Bar */
     .topbar {
       background: var(--white);
-      padding: 13px 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -94,14 +99,15 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
+      cursor: pointer;
       flex-shrink: 0;
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: linear-gradient(135deg, var(--green-600), var(--green-500));
       display: grid;
       place-items: center;
@@ -111,7 +117,7 @@
 
     .brand-text strong {
       display: block;
-      font-size: 1.08rem;
+      font-size: 1rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--green-900);
@@ -124,23 +130,54 @@
 
     .brand-text small {
       display: block;
-      font-size: 0.67rem;
+      font-size: 0.63rem;
       color: var(--text-muted);
       font-weight: 600;
     }
 
-    /* User Profile / Health Settings Button */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .history-nav-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--green-800);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .history-nav-btn:hover,
+    .history-nav-btn.active {
+      border-color: var(--green-600);
+      background: var(--green-50);
+    }
+
     .profile-trigger-btn {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 7px;
       background: var(--green-50);
       border: 1.5px solid var(--green-100);
       border-radius: 999px;
-      padding: 5px 11px 5px 5px;
+      padding: 3px 9px 3px 3px;
       cursor: pointer;
       font-family: inherit;
-      max-width: 215px;
+      max-width: 155px;
+      min-width: 0;
       transition: all 0.18s ease;
     }
 
@@ -150,12 +187,12 @@
     }
 
     .avatar-badge {
-      width: 32px;
-      height: 32px;
+      width: 29px;
+      height: 29px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--green-700), var(--green-500));
       color: var(--white);
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 800;
       display: grid;
       place-items: center;
@@ -165,11 +202,12 @@
     .profile-btn-meta {
       text-align: left;
       overflow: hidden;
+      min-width: 0;
     }
 
     .profile-btn-name {
       display: block;
-      font-size: 0.77rem;
+      font-size: 0.73rem;
       font-weight: 700;
       color: var(--green-900);
       white-space: nowrap;
@@ -179,7 +217,7 @@
 
     .profile-btn-status {
       display: block;
-      font-size: 0.67rem;
+      font-size: 0.63rem;
       font-weight: 600;
       color: var(--green-700);
       white-space: nowrap;
@@ -192,9 +230,9 @@
       display: none;
       flex-direction: column;
       flex: 1;
-      padding: 18px 18px 24px;
-      gap: 15px;
-      animation: fadeSlide 0.24s ease;
+      padding: 16px 18px 24px;
+      gap: 14px;
+      animation: fadeSlide 0.22s ease;
     }
 
     .view.active {
@@ -206,7 +244,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Compact Active Health Strip on Scanner */
+    /* Active Health Strip */
     .active-health-strip {
       background: var(--white);
       border: 1px solid var(--border);
@@ -228,11 +266,31 @@
     }
 
     .strip-label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cloud-pill {
+      font-size: 0.64rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .cloud-pill.synced {
+      background: var(--green-50);
+      color: var(--green-700);
+      border: 1px solid var(--green-100);
     }
 
     .chip-wrap {
@@ -242,7 +300,7 @@
     }
 
     .chip {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       padding: 4px 9px;
       border-radius: 999px;
@@ -275,7 +333,7 @@
       border: 2px dashed var(--green-500);
       background: linear-gradient(180deg, var(--white), var(--green-50));
       border-radius: var(--radius-lg);
-      padding: 26px 18px;
+      padding: 24px 18px;
       text-align: center;
       cursor: pointer;
       display: flex;
@@ -290,8 +348,8 @@
     }
 
     .camera-circle {
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--green-600), var(--green-500));
       color: var(--white);
@@ -301,7 +359,7 @@
     }
 
     .upload-center-btn h2 {
-      font-size: 1.08rem;
+      font-size: 1.07rem;
       color: var(--green-900);
     }
 
@@ -364,7 +422,7 @@
 
     .preview-frame {
       width: 100%;
-      height: 215px;
+      height: 210px;
       border-radius: var(--radius-md);
       background: #f1f6f3;
       border: 1px solid var(--border);
@@ -389,21 +447,37 @@
       line-height: 1.45;
     }
 
-    /* Error Banner */
+    /* Banners */
     .error-banner {
       display: none;
       background: var(--red-bg);
       border: 1.5px solid var(--red-border);
       color: var(--red-text);
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: var(--radius-md);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       line-height: 1.45;
       font-weight: 600;
       word-break: break-word;
     }
 
     .error-banner.show {
+      display: block;
+    }
+
+    .info-banner {
+      display: none;
+      background: var(--green-50);
+      border: 1px solid var(--green-100);
+      color: var(--green-800);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.81rem;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    .info-banner.show {
       display: block;
     }
 
@@ -452,7 +526,157 @@
       gap: 8px;
     }
 
-    /* Slide-Over User Profile Drawer */
+    .btn-whatsapp {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      font-family: inherit;
+      color: var(--white);
+      background: linear-gradient(135deg, #1ea952, var(--whatsapp));
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 6px 16px rgba(37, 211, 102, 0.28);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-whatsapp:active { transform: scale(0.985); }
+
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 36, 23, 0.52);
+      backdrop-filter: blur(4px);
+      z-index: 75;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .auth-modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--white);
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .auth-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .auth-modal-head h2 {
+      font-size: 1.18rem;
+      color: var(--green-900);
+    }
+
+    .auth-modal-head p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: #f1f6f3;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--white);
+      color: var(--green-800);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .google-btn {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .google-btn:hover {
+      background: #f8fbf9;
+      border-color: #c6d8ce;
+    }
+
+    .divider-or {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .divider-or::before,
+    .divider-or::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .guest-link-btn {
+      width: 100%;
+      border: none;
+      background: #f3f7f5;
+      color: var(--green-800);
+      border-radius: 12px;
+      padding: 11px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Slide-Over Profile Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -469,7 +693,7 @@
 
     .profile-drawer {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       height: 100%;
       background: var(--white);
       display: flex;
@@ -484,7 +708,7 @@
     }
 
     .drawer-header {
-      padding: 18px 20px;
+      padding: 17px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -510,10 +734,11 @@
       border: 1px solid var(--border);
       background: var(--white);
       color: var(--text-main);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       cursor: pointer;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
     }
 
     .drawer-body {
@@ -522,23 +747,73 @@
       padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
+    }
+
+    .account-box {
+      background: #f7fbf8;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .account-box-meta strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--green-900);
+    }
+
+    .account-box-meta span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .logout-btn {
+      border: 1px solid var(--red-border);
+      background: var(--red-bg);
+      color: var(--red-text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .signin-drawer-btn {
+      border: none;
+      background: var(--green-600);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .input-group label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--green-900);
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
 
     .text-input {
       width: 100%;
-      padding: 12px 13px;
+      padding: 11px 12px;
       border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.91rem;
+      border-radius: 11px;
+      font-size: 0.89rem;
       font-family: inherit;
       color: var(--text-main);
       background: #fbfdfc;
@@ -649,6 +924,9 @@
       padding: 14px 20px 18px;
       border-top: 1px solid var(--border);
       background: var(--white);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     /* Loading Overlay */
@@ -662,7 +940,7 @@
       justify-content: center;
       color: var(--white);
       gap: 12px;
-      z-index: 80;
+      z-index: 85;
       backdrop-filter: blur(4px);
       text-align: center;
       padding: 24px;
@@ -685,7 +963,7 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Result View Cards */
+    /* Result & History Cards */
     .halal-card {
       border-radius: var(--radius-lg);
       padding: 17px;
@@ -760,7 +1038,6 @@
       line-height: 1.5;
     }
 
-    /* Harmful Additives Section */
     .stack-list {
       display: flex;
       flex-direction: column;
@@ -814,7 +1091,6 @@
       gap: 8px;
     }
 
-    /* Nutrition Breakdown Cards */
     .nutri-card {
       background: var(--white);
       border: 1px solid var(--border);
@@ -841,7 +1117,7 @@
     .badge {
       padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
@@ -866,7 +1142,6 @@
       border: 1px solid var(--red-border);
     }
 
-    /* Suggestion Box */
     .suggestion-box {
       background: linear-gradient(180deg, var(--green-50), #ffffff);
       border: 1.5px solid var(--green-500);
@@ -888,13 +1163,86 @@
       color: var(--text-main);
       line-height: 1.5;
     }
+
+    /* History Cards */
+    .history-card {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.16s ease;
+    }
+
+    .history-card:hover {
+      border-color: var(--green-500);
+    }
+
+    .history-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-card-top strong {
+      font-size: 0.94rem;
+      color: var(--green-900);
+    }
+
+    .history-card-meta {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .history-card-warning {
+      font-size: 0.79rem;
+      color: var(--text-main);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.4;
+    }
+
+    .empty-state-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .empty-state-card h3 {
+      font-size: 1rem;
+      color: var(--green-900);
+    }
+
+    .empty-state-card p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      max-width: 280px;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Clean Top Navigation Bar -->
+    <!-- Top Navigation Bar -->
     <header class="topbar">
-      <div class="brand">
+      <div class="brand" id="brand-home-btn" title="Back to Scanner">
         <div class="brand-icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -903,35 +1251,41 @@
         </div>
         <div class="brand-text">
           <strong>Sehat<span>Scan</span></strong>
-          <small>Smart Food &amp; Additive Scanner</small>
+          <small>V2.0 Cloud Scanner</small>
         </div>
       </div>
 
-      <button type="button" class="profile-trigger-btn" id="open-profile-btn" aria-label="Open User Profile and Health Settings">
-        <span class="avatar-badge" id="header-avatar">U</span>
-        <span class="profile-btn-meta">
-          <span class="profile-btn-name" id="header-user-name">Health Profile</span>
-          <span class="profile-btn-status" id="header-health-status">No conditions</span>
-        </span>
-      </button>
+      <div class="header-actions">
+        <button type="button" class="history-nav-btn" id="open-history-btn">
+          🕒 Scan History
+        </button>
+
+        <button type="button" class="profile-trigger-btn" id="open-profile-btn" aria-label="User Profile or Login">
+          <span class="avatar-badge" id="header-avatar">G</span>
+          <span class="profile-btn-meta">
+            <span class="profile-btn-name" id="header-user-name">Sign In / Guest</span>
+            <span class="profile-btn-status" id="header-health-status">Tap to setup</span>
+          </span>
+        </button>
+      </div>
     </header>
 
     <!-- MAIN SCANNER VIEW -->
     <main class="view active" id="view-scanner">
-      <!-- Compact Active Health Status Strip -->
       <div class="active-health-strip">
         <div class="strip-left">
-          <span class="strip-label">Active Health Alerts</span>
+          <span class="strip-label">
+            Active Health Alerts
+            <span class="cloud-pill" id="cloud-sync-pill">Guest Mode</span>
+          </span>
           <div class="chip-wrap" id="scanner-profile-chips"></div>
         </div>
-        <button type="button" class="strip-edit-btn" id="strip-edit-btn">Settings</button>
+        <button type="button" class="strip-edit-btn" id="strip-edit-btn">Conditions</button>
       </div>
 
-      <!-- Hidden File Inputs -->
       <input type="file" id="gallery-input" accept="image/*" hidden />
       <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
 
-      <!-- Center Camera / Upload Card -->
       <div class="upload-center-btn" id="upload-trigger-btn" role="button" tabindex="0">
         <div class="camera-circle">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -948,7 +1302,6 @@
         </div>
       </div>
 
-      <!-- Captured Image Preview -->
       <div class="preview-box">
         <div class="section-title">
           <span>Label Preview</span>
@@ -975,7 +1328,6 @@
 
     <!-- RESULT VIEW -->
     <section class="view" id="view-result">
-      <!-- Halal / Haram Card -->
       <div class="halal-card halal" id="halal-card">
         <div class="halal-icon" id="halal-icon">✔</div>
         <div class="halal-info">
@@ -985,7 +1337,6 @@
         </div>
       </div>
 
-      <!-- Personalized Health Warning -->
       <div class="alert-box" id="personalized-alert-box">
         <div class="alert-header" id="alert-header-title">
           <span>⚠️ Personalized Health Alert</span>
@@ -993,7 +1344,6 @@
         <p class="alert-text" id="custom-warning-text"></p>
       </div>
 
-      <!-- Harmful Ingredients & Additives Detected -->
       <div>
         <div class="section-title" style="margin-bottom: 9px;">
           <span>Harmful Ingredients &amp; Additives Detected</span>
@@ -1001,16 +1351,14 @@
         <div class="stack-list" id="harmful-additives-list"></div>
       </div>
 
-      <!-- Clean Nutrition Breakdown (Present/Relevant Only) -->
-      <div id="nutrition-section">
+      <div>
         <div class="section-title" style="margin-bottom: 9px;">
           <span>Nutrition Breakdown</span>
-          <span id="scanned-product-name" style="font-size: 0.75rem; color: var(--green-700); text-align:right;"></span>
+          <span id="scanned-product-name" style="font-size: 0.76rem; color: var(--green-700); text-align:right;"></span>
         </div>
         <div class="stack-list" id="nutrition-grid"></div>
       </div>
 
-      <!-- Healthy Desi Suggestion -->
       <div class="suggestion-box">
         <h4>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
@@ -1019,28 +1367,108 @@
         <p id="healthy-suggestion-text"></p>
       </div>
 
+      <div class="info-banner" id="cloud-save-notice"></div>
+
+      <!-- WhatsApp Share Card Button -->
+      <button type="button" class="btn-whatsapp" id="whatsapp-share-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42Zm-8.46 18.33h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.85 9.85 0 0 1-1.52-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.46-4.44 9.89-9.89 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/>
+        </svg>
+        Share on WhatsApp
+      </button>
+
       <button class="btn-secondary" id="scan-another-btn" type="button">Scan Another Item</button>
     </section>
 
-    <!-- Slide-Over User Profile & Health Settings Drawer -->
+    <!-- CLOUD SCAN HISTORY VIEW -->
+    <section class="view" id="view-history">
+      <div class="section-title">
+        <span>Cloud Scan History</span>
+        <button type="button" class="strip-edit-btn" id="history-back-btn">← Scanner</button>
+      </div>
+
+      <div class="error-banner" id="history-error-banner"></div>
+      <div class="stack-list" id="history-list"></div>
+    </section>
+
+    <!-- LOGIN / SIGN UP MODAL -->
+    <div class="modal-backdrop" id="auth-modal-backdrop" aria-hidden="true">
+      <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <div class="auth-modal-head">
+          <div>
+            <h2 id="auth-modal-title">SehatScan Account</h2>
+            <p>Sync your health profile &amp; scan history across all devices</p>
+          </div>
+          <button type="button" class="drawer-close-btn" id="close-auth-modal-btn" aria-label="Close Auth Modal">✕</button>
+        </div>
+
+        <button type="button" class="google-btn" id="google-oauth-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.05l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.47 0-.72-.06-1.41-.19-2.04H12Z"/>
+            <path fill="#34A853" d="M12 22c2.76 0 5.07-.91 6.76-2.48l-3.3-2.56c-.91.61-2.08.97-3.46.97-2.66 0-4.92-1.8-5.72-4.22l-3.41 2.63C4.55 19.67 8 22 12 22Z"/>
+            <path fill="#4A90E2" d="M6.28 13.71A5.95 5.95 0 0 1 5.96 12c0-.59.11-1.17.32-1.71L2.87 7.66A10 10 0 0 0 2 12c0 1.61.39 3.13 1.07 4.34l3.21-2.63Z"/>
+            <path fill="#FBBC05" d="M12 6.07c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.06 3.02 14.76 2 12 2 8 2 4.55 4.33 2.87 7.66l3.41 2.63C7.08 7.87 9.34 6.07 12 6.07Z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <div class="divider-or">OR USE EMAIL</div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tab-login">Login</button>
+          <button type="button" class="auth-tab" id="tab-signup">Sign Up</button>
+        </div>
+
+        <form id="auth-form" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="input-group">
+            <label for="auth-email">Email</label>
+            <input type="email" id="auth-email" class="text-input" placeholder="you@example.com" required />
+          </div>
+          <div class="input-group">
+            <label for="auth-password">Password</label>
+            <input type="password" id="auth-password" class="text-input" placeholder="Minimum 6 characters" minlength="6" required />
+          </div>
+
+          <div class="error-banner" id="auth-error-banner"></div>
+          <div class="info-banner" id="auth-info-banner"></div>
+
+          <button type="submit" class="btn-primary" id="auth-submit-btn">Login</button>
+        </form>
+
+        <button type="button" class="guest-link-btn" id="continue-guest-btn">
+          Continue as Guest (Scan Without Account)
+        </button>
+      </div>
+    </div>
+
+    <!-- SLIDE-OVER PROFILE DRAWER -->
     <div class="drawer-backdrop" id="profile-drawer-backdrop" aria-hidden="true">
       <aside class="profile-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <div class="drawer-header">
           <div>
             <h2 id="drawer-title">User Profile &amp; Health</h2>
-            <p>Tailor food alerts to your personal health conditions</p>
+            <p>Manage account sync &amp; health alert conditions</p>
           </div>
           <button type="button" class="drawer-close-btn" id="close-drawer-btn" aria-label="Close Profile Drawer">✕</button>
         </div>
 
         <div class="drawer-body">
+          <!-- Account Status Box -->
+          <div class="account-box" id="drawer-account-box">
+            <div class="account-box-meta">
+              <strong id="drawer-account-title">Guest Mode</strong>
+              <span id="drawer-account-sub">Sign in to sync profile &amp; scan history</span>
+            </div>
+            <button type="button" class="signin-drawer-btn" id="drawer-auth-action-btn">Sign In</button>
+          </div>
+
           <div class="input-group">
-            <label for="user-name-input">Name / User ID</label>
+            <label for="user-name-input">Full Name / Display Name</label>
             <input
               type="text"
               id="user-name-input"
               class="text-input"
-              placeholder="e.g., Ayesha Khan or User #102"
+              placeholder="e.g., Ayesha Khan"
             />
           </div>
 
@@ -1051,7 +1479,7 @@
             </div>
 
             <div class="condition-list" id="condition-list">
-              <button type="button" class="condition-item" role="checkbox" aria-checked="false" data-condition="Diabetes/Sugar">
+              <button type="button" class="condition-item" role="checkbox" aria-checked="false" data-condition="Diabetes">
                 <div class="condition-left">
                   <div class="condition-icon">🩸</div>
                   <div class="condition-text">
@@ -1064,7 +1492,7 @@
                 </span>
               </button>
 
-              <button type="button" class="condition-item" role="checkbox" aria-checked="false" data-condition="Acidity/Gastric">
+              <button type="button" class="condition-item" role="checkbox" aria-checked="false" data-condition="Acidity">
                 <div class="condition-left">
                   <div class="condition-icon">🔥</div>
                   <div class="condition-text">
@@ -1077,7 +1505,7 @@
                 </span>
               </button>
 
-              <button type="button" class="condition-item" role="checkbox" aria-checked="false" data-condition="High Blood Pressure">
+              <button type="button" class="condition-item" role="checkbox" aria-checked="false" data-condition="High BP">
                 <div class="condition-left">
                   <div class="condition-icon">🩺</div>
                   <div class="condition-text">
@@ -1114,6 +1542,9 @@
               placeholder="e.g., Peanuts, Gluten, Lactose, Uric Acid..."
             />
           </div>
+
+          <div class="error-banner" id="drawer-error-banner"></div>
+          <div class="info-banner" id="drawer-info-banner"></div>
         </div>
 
         <div class="drawer-footer">
@@ -1133,37 +1564,71 @@
   </div>
 
   <script type="module">
-    const STORAGE_PROFILE_KEY = "sehatscan_user_profile_v3";
+    // -----------------------------------------
+    // Direct Supabase Initialization (Zero Build Step)
+    // -----------------------------------------
+    const SUPABASE_URL = "https://ttmkxpbzfvvpcxtxthst.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_zPH20zgHXhrZN4GV3xwJrQ_nRKco1-d";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const STORAGE_PROFILE_KEY = "sehatscan_user_profile_v2";
     const FALLBACK_GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
     const FALLBACK_GROQ_MODEL = "qwen/qwen3.8-27b";
 
     const state = {
+      user: null,
       userName: "",
       conditions: [],
       customAllergy: "",
-      imageDataUrl: null
+      imageDataUrl: null,
+      lastScanResult: null,
+      authMode: "login"
     };
 
     // Views
     const viewScanner = document.getElementById("view-scanner");
     const viewResult = document.getElementById("view-result");
+    const viewHistory = document.getElementById("view-history");
 
-    // Header & Drawer Elements
+    // Topbar & Header
+    const brandHomeBtn = document.getElementById("brand-home-btn");
+    const openHistoryBtn = document.getElementById("open-history-btn");
     const openProfileBtn = document.getElementById("open-profile-btn");
     const stripEditBtn = document.getElementById("strip-edit-btn");
     const headerAvatar = document.getElementById("header-avatar");
     const headerUserName = document.getElementById("header-user-name");
     const headerHealthStatus = document.getElementById("header-health-status");
+    const cloudSyncPill = document.getElementById("cloud-sync-pill");
     const scannerProfileChips = document.getElementById("scanner-profile-chips");
 
+    // Auth Modal
+    const authModalBackdrop = document.getElementById("auth-modal-backdrop");
+    const closeAuthModalBtn = document.getElementById("close-auth-modal-btn");
+    const googleOauthBtn = document.getElementById("google-oauth-btn");
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const authForm = document.getElementById("auth-form");
+    const authEmailInput = document.getElementById("auth-email");
+    const authPasswordInput = document.getElementById("auth-password");
+    const authSubmitBtn = document.getElementById("auth-submit-btn");
+    const authErrorBanner = document.getElementById("auth-error-banner");
+    const authInfoBanner = document.getElementById("auth-info-banner");
+    const continueGuestBtn = document.getElementById("continue-guest-btn");
+
+    // Profile Drawer
     const drawerBackdrop = document.getElementById("profile-drawer-backdrop");
     const closeDrawerBtn = document.getElementById("close-drawer-btn");
+    const drawerAccountTitle = document.getElementById("drawer-account-title");
+    const drawerAccountSub = document.getElementById("drawer-account-sub");
+    const drawerAuthActionBtn = document.getElementById("drawer-auth-action-btn");
     const userNameInput = document.getElementById("user-name-input");
     const conditionButtons = document.querySelectorAll(".condition-item");
     const customAllergyInput = document.getElementById("custom-allergy-input");
+    const drawerErrorBanner = document.getElementById("drawer-error-banner");
+    const drawerInfoBanner = document.getElementById("drawer-info-banner");
     const saveProfileBtn = document.getElementById("save-profile-btn");
 
-    // Scanner Elements
+    // Scanner & Results
     const galleryInput = document.getElementById("gallery-input");
     const cameraInput = document.getElementById("camera-input");
     const uploadTriggerBtn = document.getElementById("upload-trigger-btn");
@@ -1175,18 +1640,125 @@
     const scanErrorBanner = document.getElementById("scan-error-banner");
     const scanNowBtn = document.getElementById("scan-now-btn");
     const scanOverlay = document.getElementById("scan-overlay");
+    const cloudSaveNotice = document.getElementById("cloud-save-notice");
+    const whatsappShareBtn = document.getElementById("whatsapp-share-btn");
     const scanAnotherBtn = document.getElementById("scan-another-btn");
 
+    // History
+    const historyBackBtn = document.getElementById("history-back-btn");
+    const historyErrorBanner = document.getElementById("history-error-banner");
+    const historyList = document.getElementById("history-list");
+
+    // -----------------------------------------
+    // Navigation
+    // -----------------------------------------
     function showView(viewName) {
       viewScanner.classList.toggle("active", viewName === "scanner");
       viewResult.classList.toggle("active", viewName === "result");
+      viewHistory.classList.toggle("active", viewName === "history");
+      openHistoryBtn.classList.toggle("active", viewName === "history");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    brandHomeBtn.addEventListener("click", () => showView("scanner"));
+    historyBackBtn.addEventListener("click", () => showView("scanner"));
+    scanAnotherBtn.addEventListener("click", () => showView("scanner"));
+
     // -----------------------------------------
-    // User Profile Drawer & Persistence
+    // Auth Modal & Supabase Authentication
+    // -----------------------------------------
+    function openAuthModal() {
+      clearAuthMessages();
+      authModalBackdrop.classList.add("open");
+      authModalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeAuthModal() {
+      authModalBackdrop.classList.remove("open");
+      authModalBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      tabLogin.classList.toggle("active", mode === "login");
+      tabSignup.classList.toggle("active", mode === "signup");
+      authSubmitBtn.textContent = mode === "login" ? "Login" : "Create Account";
+      clearAuthMessages();
+    }
+
+    function clearAuthMessages() {
+      authErrorBanner.classList.remove("show");
+      authErrorBanner.textContent = "";
+      authInfoBanner.classList.remove("show");
+      authInfoBanner.textContent = "";
+    }
+
+    tabLogin.addEventListener("click", () => setAuthMode("login"));
+    tabSignup.addEventListener("click", () => setAuthMode("signup"));
+    closeAuthModalBtn.addEventListener("click", closeAuthModal);
+
+    authModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === authModalBackdrop) closeAuthModal();
+    });
+
+    continueGuestBtn.addEventListener("click", () => {
+      closeAuthModal();
+      openDrawer();
+    });
+
+    googleOauthBtn.addEventListener("click", async () => {
+      clearAuthMessages();
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin
+        }
+      });
+      if (error) {
+        authErrorBanner.textContent = error.message;
+        authErrorBanner.classList.add("show");
+      }
+    });
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthMessages();
+
+      const email = authEmailInput.value.trim();
+      const password = authPasswordInput.value;
+      authSubmitBtn.disabled = true;
+
+      try {
+        if (state.authMode === "signup") {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) throw error;
+
+          if (data.user && !data.session) {
+            authInfoBanner.textContent = "Account created! Please verify your email from your inbox, then log in.";
+            authInfoBanner.classList.add("show");
+            setAuthMode("login");
+          } else {
+            closeAuthModal();
+          }
+        } else {
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          closeAuthModal();
+        }
+      } catch (err) {
+        authErrorBanner.textContent = err.message || "Authentication failed.";
+        authErrorBanner.classList.add("show");
+      } finally {
+        authSubmitBtn.disabled = false;
+      }
+    });
+
+    // -----------------------------------------
+    // Profile Drawer & Cloud Sync (user_profiles)
     // -----------------------------------------
     function openDrawer() {
+      drawerErrorBanner.classList.remove("show");
+      drawerInfoBanner.classList.remove("show");
       syncDrawerInputs();
       drawerBackdrop.classList.add("open");
       drawerBackdrop.setAttribute("aria-hidden", "false");
@@ -1197,7 +1769,14 @@
       drawerBackdrop.setAttribute("aria-hidden", "true");
     }
 
-    openProfileBtn.addEventListener("click", openDrawer);
+    openProfileBtn.addEventListener("click", () => {
+      if (state.user) {
+        openDrawer();
+      } else {
+        openAuthModal();
+      }
+    });
+
     stripEditBtn.addEventListener("click", openDrawer);
     closeDrawerBtn.addEventListener("click", closeDrawer);
 
@@ -1206,8 +1785,19 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && drawerBackdrop.classList.contains("open")) {
+      if (e.key === "Escape") {
+        if (authModalBackdrop.classList.contains("open")) closeAuthModal();
+        if (drawerBackdrop.classList.contains("open")) closeDrawer();
+      }
+    });
+
+    drawerAuthActionBtn.addEventListener("click", async () => {
+      if (state.user) {
+        await supabaseClient.auth.signOut();
         closeDrawer();
+      } else {
+        closeDrawer();
+        openAuthModal();
       }
     });
 
@@ -1229,7 +1819,40 @@
       });
     }
 
-    function saveProfileFromDrawer() {
+    async function loadCloudProfile(user) {
+      const { data, error } = await supabaseClient
+        .from("user_profiles")
+        .select("full_name, health_conditions, custom_allergies")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.warn("Could not load cloud profile:", error.message);
+        return;
+      }
+
+      if (data) {
+        state.userName = data.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "";
+        state.conditions = Array.isArray(data.health_conditions) ? data.health_conditions : [];
+        state.customAllergy = data.custom_allergies || "";
+
+        localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify({
+          userName: state.userName,
+          conditions: state.conditions,
+          customAllergy: state.customAllergy
+        }));
+      } else if (!state.userName) {
+        state.userName = user.user_metadata?.full_name || user.email?.split("@")[0] || "";
+      }
+
+      syncDrawerInputs();
+      renderProfileUI();
+    }
+
+    saveProfileBtn.addEventListener("click", async () => {
+      drawerErrorBanner.classList.remove("show");
+      drawerInfoBanner.classList.remove("show");
+
       const selected = [];
       conditionButtons.forEach(btn => {
         if (btn.classList.contains("checked")) {
@@ -1247,34 +1870,75 @@
         customAllergy: state.customAllergy
       }));
 
+      if (state.user) {
+        saveProfileBtn.disabled = true;
+        saveProfileBtn.textContent = "Saving to Cloud...";
+        const { error } = await supabaseClient
+          .from("user_profiles")
+          .upsert({
+            id: state.user.id,
+            full_name: state.userName,
+            health_conditions: state.conditions,
+            custom_allergies: state.customAllergy,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "id" });
+
+        saveProfileBtn.disabled = false;
+        saveProfileBtn.textContent = "Save Profile";
+
+        if (error) {
+          drawerErrorBanner.textContent = "Cloud save failed: " + error.message;
+          drawerErrorBanner.classList.add("show");
+          renderProfileUI();
+          return;
+        }
+      }
+
       renderProfileUI();
       closeDrawer();
-    }
+    });
 
-    saveProfileBtn.addEventListener("click", saveProfileFromDrawer);
-
-    function getInitials(name) {
-      if (!name) return "U";
-      const parts = name.trim().split(/\s+/);
+    function getInitials(name, email) {
+      const source = (name || email || "G").trim();
+      const parts = source.split(/\s+/);
       if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
       return (parts[0][0] + parts[1][0]).toUpperCase();
     }
 
     function renderProfileUI() {
-      const displayName = state.userName || "Guest User";
-      headerAvatar.textContent = getInitials(state.userName);
-      headerUserName.textContent = displayName;
+      const displayName = state.user
+        ? (state.userName || state.user.email || "Member")
+        : (state.userName || "Guest");
+
+      headerAvatar.textContent = getInitials(state.userName, state.user?.email);
+      headerUserName.textContent = state.user ? displayName : "Sign In / Guest";
 
       const totalActive = state.conditions.length + (state.customAllergy ? 1 : 0);
       headerHealthStatus.textContent = totalActive === 0
-        ? "General Wellness"
-        : `${totalActive} Condition${totalActive > 1 ? "s" : ""} Active`;
+        ? (state.user ? "Cloud Synced" : "Tap to sign in")
+        : `${totalActive} Condition${totalActive > 1 ? "s" : ""}`;
+
+      if (state.user) {
+        cloudSyncPill.textContent = "Cloud Synced ✓";
+        cloudSyncPill.classList.add("synced");
+        drawerAccountTitle.textContent = state.userName || "Logged In Account";
+        drawerAccountSub.textContent = state.user.email || state.user.id;
+        drawerAuthActionBtn.textContent = "Logout";
+        drawerAuthActionBtn.className = "logout-btn";
+      } else {
+        cloudSyncPill.textContent = "Guest Mode";
+        cloudSyncPill.classList.remove("synced");
+        drawerAccountTitle.textContent = "Guest Mode (Local Only)";
+        drawerAccountSub.textContent = "Sign in to sync profile & scan history";
+        drawerAuthActionBtn.textContent = "Sign In";
+        drawerAuthActionBtn.className = "signin-drawer-btn";
+      }
 
       scannerProfileChips.innerHTML = "";
       if (totalActive === 0) {
         const chip = document.createElement("span");
         chip.className = "chip";
-        chip.textContent = "General Wellness (Tap Settings to customize)";
+        chip.textContent = "General Wellness (Tap Conditions to customize)";
         scannerProfileChips.appendChild(chip);
         return;
       }
@@ -1294,7 +1958,8 @@
       }
     }
 
-    (function loadProfile() {
+    // Load local profile immediately, then bind Supabase auth state listener
+    (function loadLocalProfile() {
       try {
         const raw = localStorage.getItem(STORAGE_PROFILE_KEY);
         if (raw) {
@@ -1304,10 +1969,31 @@
           state.customAllergy = typeof saved.customAllergy === "string" ? saved.customAllergy : "";
         }
       } catch (err) {
-        console.warn("Could not read saved profile:", err);
+        console.warn("Could not read local profile:", err);
       }
       syncDrawerInputs();
       renderProfileUI();
+    })();
+
+    supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+      state.user = session?.user || null;
+      renderProfileUI();
+
+      if (state.user) {
+        await loadCloudProfile(state.user);
+        if (viewHistory.classList.contains("active")) {
+          loadCloudScanHistory();
+        }
+      }
+    });
+
+    (async function initAuthSession() {
+      const { data } = await supabaseClient.auth.getSession();
+      state.user = data?.session?.user || null;
+      renderProfileUI();
+      if (state.user) {
+        await loadCloudProfile(state.user);
+      }
     })();
 
     // -----------------------------------------
@@ -1387,7 +2073,7 @@
     }
 
     // -----------------------------------------
-    // Client-Only Preview Env Fallback Helper
+    // Backend Scan (/api/scan) + Client Preview Fallback
     // -----------------------------------------
     function getClientPreviewGroqKey() {
       try {
@@ -1400,12 +2086,6 @@
         if (typeof process !== "undefined" && process.env && process.env.NEXT_PUBLIC_GROQ_API_KEY) {
           return String(process.env.NEXT_PUBLIC_GROQ_API_KEY).trim();
         }
-      } catch (_) {}
-
-      try {
-        const winEnv = window.__ENV__ || window.ENV || {};
-        const key = window.VITE_GROQ_API_KEY || window.NEXT_PUBLIC_GROQ_API_KEY || winEnv.VITE_GROQ_API_KEY || winEnv.NEXT_PUBLIC_GROQ_API_KEY;
-        if (key) return String(key).trim();
       } catch (_) {}
 
       return "";
@@ -1422,7 +2102,7 @@ User's Saved Health Conditions: ${conditionsSummary}
 
 Return ONLY a valid JSON object with EXACTLY these keys:
 {
-  "product_name": "Product name read from label or 'Packaged Food Product'",
+  "product_name": "Short exact product name read from label (e.g. 'Lay's Classic Salted' or 'Sting Energy Drink'), or 'Packaged Food Product'",
   "halal_status": "Must start with 'No Haram ingredient found' OR 'Haram / Doubtful Ingredient Detected' followed by a concise reason.",
   "custom_warning": "Evaluate ingredients & nutrition against the user's saved conditions (${conditionsSummary}). If harmful to any condition, MUST start with: 'As you're a [Condition] patient, this product is harmful/dangerous for you because...'. Otherwise clearly explain why it is safe/compatible.",
   "nutrition_breakdown": [
@@ -1434,7 +2114,7 @@ Return ONLY a valid JSON object with EXACTLY these keys:
   "suggestion": "Practical Desi health advice in simple English/Roman Urdu."
 }
 
-IMPORTANT RULES:
+CRITICAL RULES:
 - For "nutrition_breakdown": ONLY include nutrients actually printed or clearly present on the label. Do NOT include any 'Not Found' or 'Not listed' rows.
 - For "harmful_ingredients": Scan the ENTIRE ingredient list for artificial colors (Tartrazine/E102, Allura Red, Sunset Yellow), artificial sweeteners (Aspartame, Acesulfame K), preservatives (Sodium Benzoate, BHA/BHT, TBHQ), MSG (E621), hydrogenated/palm oil, high caffeine, or excessive acidity regulators. Return [] if none are detected.`;
 
@@ -1451,10 +2131,7 @@ IMPORTANT RULES:
           reasoning_format: "hidden",
           response_format: { type: "json_object" },
           messages: [
-            {
-              role: "system",
-              content: "You are SehatScan, a clinical food label & additive scanner. Respond strictly with valid JSON only."
-            },
+            { role: "system", content: "You are SehatScan, a clinical food label & additive scanner. Respond strictly with valid JSON only." },
             {
               role: "user",
               content: [
@@ -1484,9 +2161,6 @@ IMPORTANT RULES:
       return JSON.parse(cleaned);
     }
 
-    // -----------------------------------------
-    // Primary Scan Flow (/api/scan first)
-    // -----------------------------------------
     async function scanFoodLabel(imageBase64, healthConditions) {
       let backendUnavailable = false;
 
@@ -1512,7 +2186,6 @@ IMPORTANT RULES:
           return data;
         }
       } catch (err) {
-        // Network error when running locally without serverless backend (e.g. file://)
         if (err instanceof TypeError) {
           backendUnavailable = true;
         } else {
@@ -1526,8 +2199,34 @@ IMPORTANT RULES:
           return await fallbackClientGroqScan(previewKey, imageBase64, healthConditions);
         }
         throw new Error(
-          "Backend endpoint /api/scan is unavailable in this static preview. Deploy to Vercel with /api/scan.js and GROQ_API_KEY configured."
+          "Backend endpoint /api/scan is unavailable in this local preview. Deploy to Vercel with /api/scan.js and GROQ_API_KEY configured."
         );
+      }
+    }
+
+    async function saveScanToCloud(scanResult) {
+      cloudSaveNotice.classList.remove("show");
+      if (!state.user) return;
+
+      const additives = scanResult.harmful_ingredients || scanResult.harmful_additives || [];
+      const { error } = await supabaseClient
+        .from("scan_history")
+        .insert({
+          user_id: state.user.id,
+          product_name: scanResult.product_name || "Packaged Food Product",
+          halal_status: scanResult.halal_status || "",
+          custom_warning: scanResult.custom_warning || "",
+          nutrition_breakdown: scanResult.nutrition_breakdown || [],
+          harmful_additives: additives,
+          suggestion: scanResult.suggestion || ""
+        });
+
+      if (error) {
+        cloudSaveNotice.textContent = "Note: Could not save to Cloud History (" + error.message + ")";
+        cloudSaveNotice.classList.add("show");
+      } else {
+        cloudSaveNotice.textContent = "☁️ Saved to your Cloud Scan History";
+        cloudSaveNotice.classList.add("show");
       }
     }
 
@@ -1549,8 +2248,10 @@ IMPORTANT RULES:
 
       try {
         const result = await scanFoodLabel(state.imageDataUrl, healthConditions);
+        state.lastScanResult = result;
         renderResultScreen(result);
         showView("result");
+        await saveScanToCloud(result);
       } catch (err) {
         showScanError("Scan failed: " + (err.message || "Unexpected error analyzing label."));
       } finally {
@@ -1560,10 +2261,11 @@ IMPORTANT RULES:
     });
 
     // -----------------------------------------
-    // Render Result Screen (Clean, No "Not Found")
+    // Render Result Screen
     // -----------------------------------------
     function renderResultScreen(data) {
-      // 1. Halal Status Card
+      state.lastScanResult = data;
+
       const halalCard = document.getElementById("halal-card");
       const halalIcon = document.getElementById("halal-icon");
       const halalTitle = document.getElementById("halal-status-title");
@@ -1587,7 +2289,6 @@ IMPORTANT RULES:
       }
       halalDesc.textContent = halalText;
 
-      // 2. Personalized Health Alert
       const alertBox = document.getElementById("personalized-alert-box");
       const alertHeader = document.getElementById("alert-header-title");
       const warningEl = document.getElementById("custom-warning-text");
@@ -1606,11 +2307,12 @@ IMPORTANT RULES:
       }
       warningEl.textContent = warningText;
 
-      // 3. Harmful Ingredients & Additives Detected
+      // Harmful Ingredients & Additives
       const additivesList = document.getElementById("harmful-additives-list");
       additivesList.innerHTML = "";
-      const additives = Array.isArray(data.harmful_ingredients)
-        ? data.harmful_ingredients.filter(a => a && a.name && !/none|no harmful/i.test(String(a.name)))
+      const rawAdditives = data.harmful_ingredients || data.harmful_additives || [];
+      const additives = Array.isArray(rawAdditives)
+        ? rawAdditives.filter(a => a && a.name && !/none|no harmful/i.test(String(a.name)))
         : [];
 
       if (additives.length === 0) {
@@ -1647,7 +2349,7 @@ IMPORTANT RULES:
         });
       }
 
-      // 4. Clean Nutrition Breakdown (Only present/relevant nutrients)
+      // Clean Nutrition Breakdown (Present/Relevant Only)
       document.getElementById("scanned-product-name").textContent = data.product_name || "Scanned Label";
       const nutriGrid = document.getElementById("nutrition-grid");
       nutriGrid.innerHTML = "";
@@ -1665,7 +2367,7 @@ IMPORTANT RULES:
         note.style.background = "var(--white)";
         note.style.borderColor = "var(--border)";
         note.style.color = "var(--text-muted)";
-        note.textContent = "No specific nutrition values were visible in this photo. Try capturing the Nutrition Facts table directly.";
+        note.textContent = "No numeric nutrition values were visible in this photo.";
         nutriGrid.appendChild(note);
       } else {
         validNutrition.forEach(entry => {
@@ -1697,14 +2399,175 @@ IMPORTANT RULES:
         });
       }
 
-      // 5. Healthy Desi Suggestion
       document.getElementById("healthy-suggestion-text").textContent =
         data.suggestion || "Ghar ka bana taza khana, bhunay chane ya dahi istemal karein — packaged snacks se behtar aur mehfooz hai.";
     }
 
-    scanAnotherBtn.addEventListener("click", () => {
-      showView("scanner");
+    // -----------------------------------------
+    // WhatsApp Share Summary Card
+    // -----------------------------------------
+    whatsappShareBtn.addEventListener("click", () => {
+      const data = state.lastScanResult;
+      if (!data) return;
+
+      const productName = data.product_name || "Packaged Food Item";
+      const halalStatus = data.halal_status || "Checked";
+      const alertText = data.custom_warning || "No specific condition warnings.";
+      const suggestion = data.suggestion || "Choose fresh homemade Desi snacks.";
+
+      const rawAdditives = data.harmful_ingredients || data.harmful_additives || [];
+      const validAdditives = Array.isArray(rawAdditives)
+        ? rawAdditives.filter(a => a && a.name && !/none|no harmful/i.test(String(a.name)))
+        : [];
+
+      const additivesSummary = validAdditives.length > 0
+        ? validAdditives.map(a => `• ${a.name} (${a.risk || "Moderate"}): ${a.reason || ""}`).join("\n")
+        : "• No harmful additives detected";
+
+      const message = [
+        `🛡️ *SehatScan Food Label Report*`,
+        ``,
+        `📦 *Product:* ${productName}`,
+        `🕌 *Halal Status:* ${halalStatus}`,
+        ``,
+        `⚠️ *Health Alert:* ${alertText}`,
+        ``,
+        `🧪 *Harmful Additives / Warnings:*`,
+        additivesSummary,
+        ``,
+        `🥗 *Healthy Suggestion:* ${suggestion}`,
+        ``,
+        `Scan your packaged foods at: https://vercel.app`
+      ].join("\n");
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
     });
+
+    // -----------------------------------------
+    // Cloud Scan History View (scan_history)
+    // -----------------------------------------
+    openHistoryBtn.addEventListener("click", () => {
+      showView("history");
+      loadCloudScanHistory();
+    });
+
+    async function loadCloudScanHistory() {
+      historyErrorBanner.classList.remove("show");
+      historyList.innerHTML = "";
+
+      if (!state.user) {
+        const card = document.createElement("div");
+        card.className = "empty-state-card";
+
+        const title = document.createElement("h3");
+        title.textContent = "Sign In for Cloud Scan History";
+
+        const desc = document.createElement("p");
+        desc.textContent = "Log in with Google or Email to automatically save every food scan and access it from any device.";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-primary";
+        btn.textContent = "Login / Sign Up";
+        btn.addEventListener("click", openAuthModal);
+
+        card.appendChild(title);
+        card.appendChild(desc);
+        card.appendChild(btn);
+        historyList.appendChild(card);
+        return;
+      }
+
+      const loadingMsg = document.createElement("div");
+      loadingMsg.className = "clean-additive-card";
+      loadingMsg.textContent = "Loading your cloud scan history...";
+      historyList.appendChild(loadingMsg);
+
+      const { data, error } = await supabaseClient
+        .from("scan_history")
+        .select("*")
+        .eq("user_id", state.user.id)
+        .order("created_at", { ascending: false })
+        .limit(30);
+
+      historyList.innerHTML = "";
+
+      if (error) {
+        historyErrorBanner.textContent = "Failed to load scan history: " + error.message;
+        historyErrorBanner.classList.add("show");
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state-card";
+        const h3 = document.createElement("h3");
+        h3.textContent = "No Past Scans Yet";
+        const p = document.createElement("p");
+        p.textContent = "Scan your first packaged food label and it will appear here automatically.";
+        empty.appendChild(h3);
+        empty.appendChild(p);
+        historyList.appendChild(empty);
+        return;
+      }
+
+      data.forEach(row => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "history-card";
+
+        const top = document.createElement("div");
+        top.className = "history-card-top";
+
+        const title = document.createElement("strong");
+        title.textContent = row.product_name || "Packaged Food Product";
+
+        const lowerHalal = String(row.halal_status || "").toLowerCase();
+        const badge = document.createElement("span");
+        if (lowerHalal.startsWith("no haram ingredient found")) {
+          badge.className = "badge normal";
+          badge.textContent = "Halal Safe";
+        } else if (lowerHalal.includes("haram") && !lowerHalal.includes("doubtful")) {
+          badge.className = "badge dangerous";
+          badge.textContent = "Haram";
+        } else {
+          badge.className = "badge moderate";
+          badge.textContent = "Verify";
+        }
+
+        top.appendChild(title);
+        top.appendChild(badge);
+
+        const meta = document.createElement("div");
+        meta.className = "history-card-meta";
+        const dt = row.created_at ? new Date(row.created_at) : null;
+        meta.textContent = dt ? dt.toLocaleString() : "";
+
+        const warn = document.createElement("div");
+        warn.className = "history-card-warning";
+        warn.textContent = row.custom_warning || row.halal_status || "";
+
+        card.appendChild(top);
+        card.appendChild(meta);
+        card.appendChild(warn);
+
+        card.addEventListener("click", () => {
+          cloudSaveNotice.classList.remove("show");
+          renderResultScreen({
+            product_name: row.product_name,
+            halal_status: row.halal_status,
+            custom_warning: row.custom_warning,
+            nutrition_breakdown: row.nutrition_breakdown || [],
+            harmful_ingredients: row.harmful_additives || [],
+            suggestion: row.suggestion
+          });
+          showView("result");
+        });
+
+        historyList.appendChild(card);
+      });
+    }
   </script>
 </body>
 </html>

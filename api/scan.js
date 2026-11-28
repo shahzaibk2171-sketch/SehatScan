@@ -38,13 +38,13 @@ export default async function handler(req, res) {
     ? healthConditions.join(", ")
     : "None selected (General wellness check)";
 
-  const userPrompt = `Inspect the attached packaged food label photo carefully. Read the actual printed ingredients list and nutrition facts table from the image.
+  const userPrompt = `Inspect the attached packaged food label photo carefully. Read the actual printed product name, ingredients list, and nutrition facts table from the image.
 
 User's Saved Health Conditions: ${conditionsList}
 
 Return ONLY a valid JSON object with EXACTLY these keys:
 {
-  "product_name": "Product name read from label or 'Packaged Food Product'",
+  "product_name": "Short exact product name read from label (e.g. 'Lay's Classic Salted' or 'Sting Energy Drink'), or 'Packaged Food Product' if brand name is absent",
   "halal_status": "Must start with 'No Haram ingredient found' OR 'Haram / Doubtful Ingredient Detected' followed by a concise factual reason based on actual ingredients (gelatin, pork, lard, alcohol, carmine E120, E471/E472, rennet, etc.).",
   "custom_warning": "Evaluate the actual ingredients and nutrition values against the user's saved conditions (${conditionsList}). If the product harms any of the user's conditions, it MUST start with: 'As you're a [Condition] patient, this product is harmful/dangerous for you because...' citing the exact ingredient or number from the photo. Otherwise clearly explain why it is safe or compatible.",
   "nutrition_breakdown": [
@@ -57,9 +57,10 @@ Return ONLY a valid JSON object with EXACTLY these keys:
 }
 
 CRITICAL RULES:
-1. "nutrition_breakdown": ONLY include nutrients (Sugar, Fat, Oil, Sodium, Acidity, etc.) that are ACTUALLY printed or clearly present on the label. Do NOT output any 'Not Found', 'Not listed', or 'N/A' rows.
-2. "harmful_ingredients": Scan the ENTIRE ingredient list for ANY harmful additive beyond basic nutrients—such as artificial colors (Tartrazine/E102, Allura Red/E129, Sunset Yellow/E110), artificial sweeteners (Aspartame, Acesulfame K, Sucralose), harmful preservatives (Sodium Benzoate, Potassium Sorbate, BHA/BHT, TBHQ), MSG (E621), hydrogenated/palm oil, high caffeine, or excessive acidity regulators. Return [] if none are detected.
-3. If the image is unreadable or not a food label, set "halal_status": "Haram / Doubtful Ingredient Detected - Image could not be read clearly" and explain in "custom_warning".`;
+1. "product_name": Keep it short and clear (2-5 words) suitable for a scan history list.
+2. "nutrition_breakdown": ONLY include nutrients (Sugar, Fat, Oil, Sodium, Acidity, etc.) that are ACTUALLY printed or clearly present on the label. Do NOT output any 'Not Found', 'Not listed', or 'N/A' rows.
+3. "harmful_ingredients": Scan the ENTIRE ingredient list for ANY harmful additive beyond basic nutrients—such as artificial colors (Tartrazine/E102, Allura Red/E129, Sunset Yellow/E110), artificial sweeteners (Aspartame, Acesulfame K, Sucralose), harmful preservatives (Sodium Benzoate, Potassium Sorbate, BHA/BHT, TBHQ), MSG (E621), hydrogenated/palm oil, high caffeine, or excessive acidity regulators. Return [] if none are detected.
+4. If the image is unreadable or not a food label, set "halal_status": "Haram / Doubtful Ingredient Detected - Image could not be read clearly" and explain in "custom_warning".`;
 
   const requestPayload = {
     model,
@@ -81,7 +82,6 @@ CRITICAL RULES:
     ]
   };
 
-  // Only include reasoning_format for reasoning-capable models so GROQ_MODEL can be swapped freely
   if (/qwen|deepseek|gpt-oss/i.test(model)) {
     requestPayload.reasoning_format = "hidden";
   }
