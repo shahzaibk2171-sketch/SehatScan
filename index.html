@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SehatScan V2.0 — Smart Food &amp; Health Scanner</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="shortcut icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <!-- Supabase JS v2 CDN (Zero Build Step) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -104,16 +107,13 @@
       flex-shrink: 0;
     }
 
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--green-600), var(--green-500));
-      display: grid;
-      place-items: center;
-      color: var(--white);
-      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.28);
-    }
+    .w-10 { width: 2.5rem; }
+    .h-10 { height: 2.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .object-cover { object-fit: cover; }
+    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+    .border { border-width: 1px; border-style: solid; }
+    .border-emerald-100 { border-color: #d1fae5; }
 
     .brand-text strong {
       display: block;
@@ -1243,12 +1243,7 @@
     <!-- Top Navigation Bar -->
     <header class="topbar">
       <div class="brand" id="brand-home-btn" title="Back to Scanner">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="m9 12 2 2 4-4"/>
-          </svg>
-        </div>
+        <img src="./logo.png" alt="SehatScan Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm border border-emerald-100" />
         <div class="brand-text">
           <strong>Sehat<span>Scan</span></strong>
           <small>V2.0 Cloud Scanner</small>
