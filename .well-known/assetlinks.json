@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.pakistan.sehatscan",
+        "sha256_cert_fingerprints": ["E5:81:94:14:73:3F:EA:BC:58:E3:DF:55:2D:83:44:1D:D7:2D:81:30:B0:48:C9:29:A2:AF:1A:05:58:82:82:A4"]
+      }
+    }]
